@@ -12,7 +12,7 @@ use std::fs::File;
 use std::io::{self, Cursor};
 use std::mem;
 use std::ops::Deref;
-use std::os::linux::fs::MetadataExt;
+use std::os::unix::fs::MetadataExt;
 use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
 use std::u32;
@@ -112,8 +112,8 @@ fn check_qid(qid: &Qid, md: &fs::Metadata) {
         panic!("unknown file type: {:?}", md.file_type());
     };
     assert_eq!(qid.ty, ty);
-    assert_eq!(qid.version, md.st_mtime() as u32);
-    assert_eq!(qid.path, md.st_ino());
+    assert_eq!(qid.version, md.mtime() as u32);
+    assert_eq!(qid.path, md.ino());
 }
 
 fn check_attr(server: &mut Server, fid: u32, md: &fs::Metadata) {
@@ -135,20 +135,20 @@ fn check_attr(server: &mut Server, fid: u32, md: &fs::Metadata) {
     };
     assert_eq!(rgetattr.valid, P9_GETATTR_BASIC);
     assert_eq!(rgetattr.qid.ty, ty);
-    assert_eq!(rgetattr.qid.version, md.st_mtime() as u32);
-    assert_eq!(rgetattr.qid.path, md.st_ino());
-    assert_eq!(rgetattr.mode, md.st_mode());
-    assert_eq!(rgetattr.uid, md.st_uid());
-    assert_eq!(rgetattr.gid, md.st_gid());
-    assert_eq!(rgetattr.nlink, md.st_nlink());
-    assert_eq!(rgetattr.rdev, md.st_rdev());
-    assert_eq!(rgetattr.size, md.st_size());
-    assert_eq!(rgetattr.atime_sec, md.st_atime() as u64);
-    assert_eq!(rgetattr.atime_nsec, md.st_atime_nsec() as u64);
-    assert_eq!(rgetattr.mtime_sec, md.st_mtime() as u64);
-    assert_eq!(rgetattr.mtime_nsec, md.st_mtime_nsec() as u64);
-    assert_eq!(rgetattr.ctime_sec, md.st_ctime() as u64);
-    assert_eq!(rgetattr.ctime_nsec, md.st_ctime_nsec() as u64);
+    assert_eq!(rgetattr.qid.version, md.mtime() as u32);
+    assert_eq!(rgetattr.qid.path, md.ino());
+    assert_eq!(rgetattr.mode, md.mode());
+    assert_eq!(rgetattr.uid, md.uid());
+    assert_eq!(rgetattr.gid, md.gid());
+    assert_eq!(rgetattr.nlink, md.nlink());
+    assert_eq!(rgetattr.rdev, md.rdev());
+    assert_eq!(rgetattr.size, md.size());
+    assert_eq!(rgetattr.atime_sec, md.atime() as u64);
+    assert_eq!(rgetattr.atime_nsec, md.atime_nsec() as u64);
+    assert_eq!(rgetattr.mtime_sec, md.mtime() as u64);
+    assert_eq!(rgetattr.mtime_nsec, md.mtime_nsec() as u64);
+    assert_eq!(rgetattr.ctime_sec, md.ctime() as u64);
+    assert_eq!(rgetattr.ctime_nsec, md.ctime_nsec() as u64);
     assert_eq!(rgetattr.btime_sec, 0);
     assert_eq!(rgetattr.btime_nsec, 0);
     assert_eq!(rgetattr.gen, 0);
@@ -588,7 +588,7 @@ fn set_len() {
     })
     .expect("failed to run set length of file");
 
-    assert_eq!(md.st_size(), len);
+    assert_eq!(md.size(), len);
 }
 
 #[test]
@@ -637,8 +637,8 @@ fn set_mtime() {
     })
     .expect("failed to set mtime");
 
-    assert_eq!(md.st_mtime() as u64, secs);
-    assert_eq!(md.st_mtime_nsec() as u64, nanos);
+    assert_eq!(md.mtime() as u64, secs);
+    assert_eq!(md.mtime_nsec() as u64, nanos);
 }
 
 #[test]
@@ -651,8 +651,8 @@ fn set_atime() {
     })
     .expect("failed to set atime");
 
-    assert_eq!(md.st_atime() as u64, secs);
-    assert_eq!(md.st_atime_nsec() as u64, nanos);
+    assert_eq!(md.atime() as u64, secs);
+    assert_eq!(md.atime_nsec() as u64, nanos);
 }
 
 #[test]
