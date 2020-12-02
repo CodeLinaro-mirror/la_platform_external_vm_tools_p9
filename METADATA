@@ -8,7 +8,7 @@ third_party {
     type: GIT
     value: "https://chromium.googlesource.com/chromiumos/platform2"
   }
-  version: "8739fdb7d25a53496536f328d2675824c7199e17"
-  last_upgrade_date { year: 2020 month: 10 day: 6 }
+  version: "2c3e8252c684673e83278a0124a998e997dbbcc2"
+  last_upgrade_date { year: 2020 month: 12 day: 3 }
   license_type: NOTICE
 }
